@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="YC Tools">
 <meta name="theme-color" content="#05080b">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <title>QR</title>
 <style>
@@ -1301,6 +1302,7 @@ function setLang(i){LI=i;ls('qr_l',LC[i]);var r=document.documentElement;r.lang=
 function route(){var h=(location.hash||'#home').slice(1);if(!$('p-'+h))h='home';var nm=({pdf:'home',id:'home',zip:'home'})[h]||h;if(h!=='scan')stopCam();
  [].forEach.call(document.querySelectorAll('.page'),function(p){p.classList.toggle('on',p.id==='p-'+h)});
  [].forEach.call(document.querySelectorAll('nav a'),function(a){a.classList.toggle('on',a.dataset.n===nm)});window.scrollTo(0,0)}
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.addEventListener('hashchange',route);
 (function(){var s=ls('qr_l'),l=typeof s==='string'?s:(navigator.language||'ar').slice(0,2),i=LC.indexOf(l);setLang(i<0?0:i)})();route();maybeOb();
 </script>

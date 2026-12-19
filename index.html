@@ -168,6 +168,8 @@ nav a.on{color:var(--ac)}nav svg{width:26px;height:26px;display:block;margin:0 a
 <h2 data-i="about"></h2>
 <div class="card"><p style="margin:0" data-i="aboutT"></p></div>
 <button class="s" onclick="openOb()" data-i="intro"></button>
+<h2 data-i="off_t"></h2>
+<div class="card"><p id="offs" style="margin:0 0 4px;font-weight:700"></p><p class="mu" id="offd" style="margin:0"></p><button class="s" onclick="prepOff()" data-i="off_b"></button></div>
 </section>
 
 <nav>
@@ -1126,6 +1128,11 @@ fits:['الورقة 10×15 سم تتسع لـ {n} صور','A 10×15 cm sheet fit
 pick_im:['+ اختيار صورة','+ Choose an image','+ Choisir une image'],maxkb:['الحجم الأقصى (كيلوبايت)','Max size (KB)','Taille max (Ko)'],maxdim:['أكبر بُعد','Max dimension','Dimension max'],d0:['كما هي','Original','Originale'],cmp:['ضغط','Compress','Compresser'],
 first:['اختر صورة أولًا','Choose an image first','Choisis une image'],work:['جاري المعالجة...','Working...','Traitement...'],small:['الصورة أصلًا أصغر من المطلوب، لم تتغير.','Already smaller than requested, unchanged.','Déjà plus petite, inchangée.'],ba:['قبل: {a} ← بعد: {b}','Before: {a} → After: {b}','Avant : {a} → Après : {b}'],ok_t:['تم','Done','Terminé'],
 ob1t:['أدواتك كلها في تطبيق واحد','All your tools in one app','Tous tes outils en une app'],ob1d:['QR، صور إلى PDF، صور الهوية، وضغط الصور. بسرعة، بلا حساب وبلا إعلانات.','QR codes, images to PDF, ID photos and image compression. Fast, no account, no ads.','QR, images en PDF, photos d’identité et compression. Rapide, sans compte ni pub.']});
+Object.assign(D,{off_t:['الوضع بدون إنترنت','Offline mode','Mode hors ligne'],off_ok:['جاهز: يخدم بلا إنترنت','Ready: works offline','Prêt : fonctionne hors ligne'],off_wait:['تقريبا جاهز','Almost ready','Presque prêt'],
+off_wait_d:['أغلق التطبيق تماما وافتحه مرة أخرى بالإنترنت.','Fully close the app and reopen it once while online.','Ferme complètement l’app et rouvre-la une fois en ligne.'],off_nr:['غير جاهز بعد','Not ready yet','Pas encore prêt'],
+off_nr_d:['افتح التطبيق بالإنترنت ثم اضغط «تحضير». إذا بقى هكذا، تأكد أنك رفعت sw.js في GitHub.','Open the app online, then tap Prepare. If it stays like this, make sure sw.js was uploaded to GitHub.','Ouvre l’app en ligne puis touche Préparer. Si ça persiste, vérifie que sw.js est sur GitHub.'],
+off_https:['يحتاج رابط https (افتحه من github.io).','Needs https (open it from github.io).','Nécessite https (ouvre depuis github.io).'],off_no:['غير مدعوم هنا','Not supported here','Non pris en charge ici'],
+off_no_d:['افتح الرابط في Safari مباشرة، ماشي داخل تطبيق آخر.','Open the link directly in Safari, not inside another app.','Ouvre le lien directement dans Safari.'],off_b:['تحضير للعمل بدون إنترنت','Prepare for offline','Préparer le hors ligne']});
 function T(k){return D[k][LI]}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},1600)}
@@ -1287,6 +1294,15 @@ async function doZip(){var f=$('fZip').files[0];if(!f){busy('zipOut',T('first'))
  for(var t=0;t<8;t++){var lo=.3,hi=.95;for(var k=0;k<6;k++){var q=(lo+hi)/2;res=await toJpeg(img,dim,q);if(res.b.size>tk)hi=q;else lo=q}
   res=await toJpeg(img,dim,lo);if(res.b.size<=tk)break;dim=Math.round(Math.min(dim,Math.max(img.naturalWidth,img.naturalHeight))*.8)}
  if(f.size<=tk)deliver(f,f.name,'zipOut',T('small'));else deliver(res.b,'compressed.jpg','zipOut',T('ba').replace('{a}',kb(f.size)).replace('{b}',kb(res.b.size))+' ('+res.w+'×'+res.h+')')}
+/* ===== حالة الوضع بدون إنترنت ===== */
+async function offStatus(){var s=$('offs'),d=$('offd');
+ if(!('serviceWorker' in navigator)||!window.caches){s.textContent='❌ '+T('off_no');d.textContent=T('off_no_d');return}
+ var ctl=!!navigator.serviceWorker.controller,ok=false;
+ try{ok=!!(await caches.match('index.html'))||!!(await caches.match('./'))}catch(e){}
+ if(ctl&&ok){s.textContent='✅ '+T('off_ok');d.textContent=''}
+ else if(ok){s.textContent='🟡 '+T('off_wait');d.textContent=T('off_wait_d')}
+ else{s.textContent='❌ '+T('off_nr');d.textContent=location.protocol==='https:'?T('off_nr_d'):T('off_https')}}
+async function prepOff(){toast(T('work'));try{var reg=await navigator.serviceWorker.register('sw.js');await reg.update();await navigator.serviceWorker.ready}catch(e){}setTimeout(offStatus,1000)}
 /* ===== مقدمة ===== */
 var OBI=0;
 function maybeOb(){var d=null;try{d=localStorage.getItem('qr_ob')}catch(e){}if(!d)openOb()}
@@ -1301,7 +1317,7 @@ function setLang(i){LI=i;ls('qr_l',LC[i]);var r=document.documentElement;r.lang=
  setT(gt);styleUI();phPz();drawId();drawH();drawFav();$('cb').textContent=on?T('cam_off'):T('cam_on');if(!on)msg(T('aim'));if($('ob').style.display==='flex')drawOb()}
 function route(){var h=(location.hash||'#home').slice(1);if(!$('p-'+h))h='home';var nm=({pdf:'home',id:'home',zip:'home'})[h]||h;if(h!=='scan')stopCam();
  [].forEach.call(document.querySelectorAll('.page'),function(p){p.classList.toggle('on',p.id==='p-'+h)});
- [].forEach.call(document.querySelectorAll('nav a'),function(a){a.classList.toggle('on',a.dataset.n===nm)});window.scrollTo(0,0)}
+ [].forEach.call(document.querySelectorAll('nav a'),function(a){a.classList.toggle('on',a.dataset.n===nm)});window.scrollTo(0,0);if(h==='set')offStatus()}
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.addEventListener('hashchange',route);
 (function(){var s=ls('qr_l'),l=typeof s==='string'?s:(navigator.language||'ar').slice(0,2),i=LC.indexOf(l);setLang(i<0?0:i)})();route();maybeOb();

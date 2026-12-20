@@ -170,6 +170,8 @@ nav a.on{color:var(--ac)}nav svg{width:26px;height:26px;display:block;margin:0 a
 <button class="s" onclick="openOb()" data-i="intro"></button>
 <h2 data-i="off_t"></h2>
 <div class="card"><p id="offs" style="margin:0 0 4px;font-weight:700"></p><p class="mu" id="offd" style="margin:0"></p><button class="s" onclick="prepOff()" data-i="off_b"></button></div>
+<h2 data-i="sh_t"></h2>
+<div class="card"><button onclick="shareApp()" data-i="sh_btn" style="margin-top:0"></button><button class="s" onclick="appQR()" data-i="sh_qr"></button><button class="s" id="fbb" onclick="feedback()" data-i="fb_btn" style="display:none"></button><canvas id="aq" style="display:none;margin:14px auto 0;width:100%;max-width:240px;border-radius:14px;background:#fff"></canvas></div>
 </section>
 
 <nav>
@@ -1133,6 +1135,9 @@ off_wait_d:['أغلق التطبيق تماما وافتحه مرة أخرى ب�
 off_nr_d:['افتح التطبيق بالإنترنت ثم اضغط «تحضير». إذا بقى هكذا، تأكد أنك رفعت sw.js في GitHub.','Open the app online, then tap Prepare. If it stays like this, make sure sw.js was uploaded to GitHub.','Ouvre l’app en ligne puis touche Préparer. Si ça persiste, vérifie que sw.js est sur GitHub.'],
 off_https:['يحتاج رابط https (افتحه من github.io).','Needs https (open it from github.io).','Nécessite https (ouvre depuis github.io).'],off_no:['غير مدعوم هنا','Not supported here','Non pris en charge ici'],
 off_no_d:['افتح الرابط في Safari مباشرة، ماشي داخل تطبيق آخر.','Open the link directly in Safari, not inside another app.','Ouvre le lien directement dans Safari.'],off_b:['تحضير للعمل بدون إنترنت','Prepare for offline','Préparer le hors ligne']});
+Object.assign(D,{sh_t:['مشاركة وملاحظات','Share & feedback','Partage et avis'],sh_btn:['📤 شارك التطبيق','📤 Share the app','📤 Partager l’app'],sh_qr:['🔳 عرض QR للتطبيق','🔳 Show app QR','🔳 Afficher le QR de l’app'],fb_btn:['💬 ابعث ملاحظتك','💬 Send feedback','💬 Envoyer un avis'],
+sh_txt:['جرّب YC Tools: QR، صور إلى PDF، صور الهوية وضغط الصور. بلا إنترنت وبلا إعلانات.','Try YC Tools: QR codes, images to PDF, ID photos and image compression. Works offline, no ads.','Essaie YC Tools : QR, images en PDF, photos d’identité et compression. Hors ligne, sans pub.'],
+fb_msg:['ملاحظتي على YC Tools:','My feedback on YC Tools:','Mon avis sur YC Tools :']});
 function T(k){return D[k][LI]}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},1600)}
@@ -1303,6 +1308,12 @@ async function offStatus(){var s=$('offs'),d=$('offd');
  else if(ok){s.textContent='🟡 '+T('off_wait');d.textContent=T('off_wait_d')}
  else{s.textContent='❌ '+T('off_nr');d.textContent=location.protocol==='https:'?T('off_nr_d'):T('off_https')}}
 async function prepOff(){toast(T('work'));try{var reg=await navigator.serviceWorker.register('sw.js');await reg.update();await navigator.serviceWorker.ready}catch(e){}setTimeout(offStatus,1000)}
+/* ===== مشاركة وملاحظات ===== */
+var FB_NUM='213798529317',APP_V='1.1';
+function appUrl(){return location.href.split('#')[0].split('?')[0].replace(/index\.html$/,'')}
+function shareApp(){var d={title:'YC Tools',text:T('sh_txt'),url:appUrl()};if(navigator.share)navigator.share(d).catch(function(){});else cp(appUrl())}
+function appQR(){var c=$('aq');if(c.style.display==='block'){c.style.display='none';return}var q=qrCanvas(appUrl(),{fg:'#0b0f12',sh:'rd',lg:'1',lt:'YC'},600);c.width=q.width;c.height=q.height;c.getContext('2d').drawImage(q,0,0);c.style.display='block'}
+function feedback(){var os=((navigator.userAgent.match(/(?:iPhone OS|CPU OS) [\d_]+/)||[''])[0]).replace(/_/g,'.');location.href='https://wa.me/'+FB_NUM+'?text='+encodeURIComponent(T('fb_msg')+'\n\n\n— v'+APP_V+' · '+LC[LI]+' · '+os)}
 /* ===== مقدمة ===== */
 var OBI=0;
 function maybeOb(){var d=null;try{d=localStorage.getItem('qr_ob')}catch(e){}if(!d)openOb()}
@@ -1320,7 +1331,7 @@ function route(){var h=(location.hash||'#home').slice(1);if(!$('p-'+h))h='home';
  [].forEach.call(document.querySelectorAll('nav a'),function(a){a.classList.toggle('on',a.dataset.n===nm)});window.scrollTo(0,0);if(h==='set')offStatus()}
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 window.addEventListener('hashchange',route);
-(function(){var s=ls('qr_l'),l=typeof s==='string'?s:(navigator.language||'ar').slice(0,2),i=LC.indexOf(l);setLang(i<0?0:i)})();route();maybeOb();
+(function(){var s=ls('qr_l'),l=typeof s==='string'?s:(navigator.language||'ar').slice(0,2),i=LC.indexOf(l);setLang(i<0?0:i)})();route();maybeOb();if(FB_NUM)$('fbb').style.display='block';
 </script>
 </body>
 </html>
